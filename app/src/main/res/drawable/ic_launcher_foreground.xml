@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer diagnostic device frame centered inside 66dp safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,24C34.69,24 32,26.69 32,30V78C32,81.31 34.69,84 38,84H70C73.31,84 76,81.31 76,78V30C76,26.69 73.31,24 70,24H38ZM38,30H70V74H38V30ZM50,77.5H58C59.1,77.5 60,78.4 60,79.5C60,80.6 59.1,81.5 58,81.5H50C48.9,81.5 48,80.6 48,79.5C48,78.4 48.9,77.5 50,77.5Z" />
+    <!-- Diagnostic telemetry pulse & 'i' core accent -->
+    <path
+        android:fillColor="#A7F3D0"
+        android:pathData="M54,37C55.93,37 57.5,38.57 57.5,40.5C57.5,42.43 55.93,44 54,44C52.07,44 50.5,42.43 50.5,40.5C50.5,38.57 52.07,37 54,37ZM51,48H57V66H51V48Z" />
+    <!-- Microchip pins left & right -->
+    <path
+        android:fillColor="#80CBC4"
+        android:pathData="M25,39H30V43H25V39ZM25,52H30V56H25V52ZM25,65H30V69H25V65ZM78,39H83V43H78V39ZM78,52H83V56H78V52ZM78,65H83V69H78V65Z" />
+</vector>

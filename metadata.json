@@ -1,0 +1,6 @@
+{
+  "name": "Device Info",
+  "description": "Thông tin thiết bị, giám sát hệ thống, phân tích bộ nhớ, cảm biến và kiểm tra phần cứng Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

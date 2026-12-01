@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Device Info</string>
+    <string name="tab_dashboard">Bảng điều khiển</string>
+    <string name="tab_device">Thiết bị</string>
+    <string name="tab_system">Hệ thống</string>
+    <string name="tab_cpu">CPU &amp; GPU</string>
+    <string name="tab_battery">Pin</string>
+    <string name="tab_network">Mạng</string>
+    <string name="tab_storage">Bộ nhớ</string>
+    <string name="tab_sensors">Cảm biến</string>
+    <string name="tab_apps">Ứng dụng</string>
+    <string name="tab_tests">Kiểm tra</string>
+    <string name="tab_location">Vị trí</string>
+    <string name="tab_camera">Máy ảnh</string>
+    <string name="tab_thermal">Nhiệt độ</string>
+    <string name="tab_tools">Công cụ</string>
+    <string name="action_search">Tìm kiếm</string>
+    <string name="action_settings">Cài đặt</string>
+    <string name="action_floating_monitor">Giám sát nổi</string>
+    <string name="notification_channel_telemetry">Giám sát hệ thống</string>
+    <string name="notification_channel_telemetry_desc">Hiển thị nhanh thông số RAM, pin, nhiệt độ và CPU</string>
+    <string name="notification_channel_floating">Dịch vụ giám sát nổi</string>
+    <string name="notification_channel_floating_desc">Giữ cửa sổ giám sát nổi hoạt động khi bạn thoát khỏi ứng dụng</string>
+</resources>

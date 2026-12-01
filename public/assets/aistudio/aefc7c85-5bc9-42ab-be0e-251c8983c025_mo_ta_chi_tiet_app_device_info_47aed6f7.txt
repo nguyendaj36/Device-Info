@@ -1,0 +1,439 @@
+TÀI LIỆU MÔ TẢ CHI TIẾT ỨNG DỤNG DEVICE INFO Thông tin thiết bị, giám
+sát hệ thống và kiểm tra phần cứng Android
+
+====================================================================== 1.
+TỔNG QUAN ỨNG DỤNG
+======================================================================
+
+Device Info là ứng dụng tiện ích dành cho hệ điều hành Android, tập
+trung vào việc cung cấp thông tin kỹ thuật của điện thoại, theo dõi tình
+trạng hoạt động của các tài nguyên hệ thống, phân tích bộ nhớ lưu trữ,
+xem dữ liệu cảm biến, quản lý danh sách ứng dụng và hỗ trợ kiểm tra một
+số thành phần phần cứng.
+
+Thông qua một giao diện tập trung, người dùng có thể tra cứu nhiều nhóm
+thông tin mà thông thường phải xem ở các khu vực khác nhau trong hệ điều
+hành hoặc sử dụng nhiều ứng dụng riêng biệt.
+
+Mục tiêu chính của ứng dụng: - Hiển thị thông tin tổng quan và thông tin
+chuyên sâu của thiết bị. - Theo dõi các chỉ số hệ thống như RAM, CPU,
+pin, bộ nhớ và mạng. - Cung cấp tiện ích giám sát nổi để xem một số
+thông số khi đang sử dụng ứng dụng khác. - Phân tích dung lượng lưu trữ
+và hỗ trợ tìm các tệp cần xem xét dọn dẹp. - Liệt kê cảm biến tích hợp
+và hiển thị thông tin của từng cảm biến. - Liệt kê ứng dụng người dùng
+và ứng dụng hệ thống. - Cung cấp các mục kiểm tra một số thành phần phần
+cứng. - Tập hợp thông tin về hệ điều hành, phần cứng và cấu hình thiết
+bị.
+
+Lưu ý: Tài liệu này được xây dựng dựa trên các ảnh giao diện được cung
+cấp. Những tính năng hoặc thông số không thể xác nhận trực tiếp từ ảnh
+được diễn giải là khả năng tham khảo hoặc hướng mở rộng, không khẳng
+định chắc chắn ứng dụng hiện thực đầy đủ.
+
+======================================================================
+2. CẤU TRÚC GIAO DIỆN VÀ ĐIỀU HƯỚNG
+======================================================================
+
+Ứng dụng sử dụng giao diện sáng, nền trắng hoặc xám nhạt, các khu vực
+nội dung được chia thành những thẻ thông tin có góc bo tròn. Màu xanh lá
+hoặc xanh ngọc được dùng làm màu nhấn cho biểu tượng, tiêu đề, thanh
+tiến trình và trạng thái đang được chọn.
+
+Phần đầu màn hình có biểu tượng ứng dụng, tên khu vực đang mở và các nút
+chức năng như tìm kiếm, cài đặt hoặc menu tùy theo từng màn hình.
+
+Một thanh tab ngang cho phép chuyển đổi giữa nhiều nhóm dữ liệu. Trong
+ảnh có thể nhận diện các mục như: - Bảng điều khiển. - Thiết bị. - Hệ
+thống. - CPU. - Vị trí. - Máy ảnh. - Nhiệt độ. - Cảm biến. - Ứng dụng. -
+Kiểm tra. - Công cụ.
+
+Danh sách trên là những mục nhìn thấy được qua các ảnh chụp; thứ tự hoặc
+số lượng tab thực tế có thể thay đổi theo phiên bản và kích thước màn
+hình.
+
+Các nguyên tắc trình bày: - Chia thông tin theo nhóm để dễ tìm kiếm. -
+Dùng thẻ riêng cho các chỉ số hoặc chức năng liên quan. - Dùng biểu đồ
+và thanh tiến trình để biểu diễn tỷ lệ sử dụng. - Dùng biểu tượng để
+nhận biết nhanh từng loại phần cứng hoặc công cụ. - Dùng danh sách cuộn
+dọc khi dữ liệu dài. - Dùng thanh tab ngang để chuyển nhanh giữa các
+nhóm thông tin.
+
+======================================================================
+3. BẢNG ĐIỀU KHIỂN – DASHBOARD
+======================================================================
+
+Bảng điều khiển là màn hình tổng quan, tập hợp các thông số quan trọng
+của thiết bị trong một khu vực. Mục đích là giúp người dùng nhanh chóng
+nắm được cấu hình và trạng thái hoạt động hiện tại của điện thoại.
+
+Các nhóm thông tin thể hiện trong ảnh gồm:
+
+3.1. Thông tin nhận diện thiết bị - Hãng sản xuất. - Tên hoặc model
+thiết bị. - Phiên bản hệ điều hành Android. - Thông tin bộ vi xử lý.
+
+3.2. RAM - Tổng dung lượng RAM. - Dung lượng RAM đã sử dụng. - Dung
+lượng RAM còn trống. - Tỷ lệ RAM đang sử dụng. - Biểu đồ thể hiện mức sử
+dụng RAM.
+
+3.3. CPU - Tên hoặc dòng bộ xử lý. - Số lượng nhân CPU. - Tần số hoạt
+động của từng nhân. - Các thông số xung nhịp được trình bày theo từng
+lõi.
+
+3.4. Bộ nhớ trong - Tổng dung lượng bộ nhớ. - Dung lượng đã sử dụng. -
+Tỷ lệ phần trăm đã sử dụng. - Thanh tiến trình biểu diễn mức sử dụng bộ
+nhớ.
+
+3.5. Pin - Phần trăm pin. - Trạng thái đang sạc hoặc đang xả nếu hệ
+thống cung cấp. - Điện áp pin. - Nhiệt độ pin.
+
+3.6. Mạng - Thông tin kết nối Wi-Fi. - Một số chỉ số liên quan đến tín
+hiệu hoặc kết nối. - Tốc độ tải lên và tải xuống nếu ứng dụng có quyền
+và phương thức đo phù hợp.
+
+Bảng điều khiển nên ưu tiên các thông số thay đổi thường xuyên, dễ đọc
+và có thể cập nhật định kỳ. Những dữ liệu phụ hoặc chuyên sâu có thể
+được đặt ở các tab riêng.
+
+======================================================================
+4. TIỆN ÍCH VÀ GIÁM SÁT NỔI
+======================================================================
+
+Ảnh giới thiệu tính năng cho thấy một giao diện giám sát dạng tiện ích,
+có thể hiển thị nhiều thẻ thông tin trên màn hình điện thoại.
+
+Mục đích của tính năng là giúp người dùng quan sát nhanh một số chỉ số
+thiết bị mà không phải liên tục quay lại màn hình chính của ứng dụng.
+
+Các thông số minh họa trong ảnh gồm: - RAM đang sử dụng và dung lượng
+tương ứng. - Dung lượng lưu trữ còn trống. - Phần trăm pin. - Nhiệt độ
+pin. - Điện áp pin. - Dòng điện pin. - Tần số hoạt động của các nhân
+CPU. - Thông tin kết nối Wi-Fi. - Tốc độ truyền dữ liệu mạng. - FPS hoặc
+tốc độ khung hình trong trường hợp thiết bị và phần mềm hỗ trợ.
+
+Các thẻ thông tin có thể được bố trí thành nhiều khối nhỏ, giúp người
+dùng đọc nhanh từng thông số. Một phiên bản triển khai thực tế cần cho
+phép người dùng chọn chỉ số muốn hiển thị, điều chỉnh vị trí hoặc kích
+thước tiện ích và cấp quyền hiển thị trên ứng dụng khác khi Android yêu
+cầu.
+
+Không phải mọi thông số minh họa đều có thể đọc trên tất cả thiết bị.
+Khả năng hiển thị phụ thuộc vào phiên bản Android, phần cứng, quyền truy
+cập và API được sử dụng.
+
+======================================================================
+5. PHÂN TÍCH BỘ NHỚ – STORAGE ANALYSIS
+======================================================================
+
+Chức năng phân tích bộ nhớ giúp người dùng xem cách dung lượng lưu trữ
+được phân bổ và xác định những nhóm tệp đang chiếm nhiều không gian.
+
+5.1. Biểu đồ phân loại dữ liệu
+
+Ảnh giao diện thể hiện biểu đồ hình tròn hoặc dạng vành khuyên, chia
+dung lượng thành các nhóm: - Hình ảnh. - Video. - Tài liệu. - APK. - Âm
+thanh. - Các dữ liệu khác.
+
+Bên cạnh biểu đồ có tên nhóm và dung lượng tương ứng. Cách trình bày này
+giúp người dùng nhận biết loại dữ liệu nào đang chiếm nhiều bộ nhớ.
+
+5.2. Tệp dư thừa
+
+Khu vực tệp dư thừa hiển thị tổng dung lượng và số lượng tệp được phát
+hiện. Mô tả trong ảnh đề cập đến các loại như: - Tệp tạm. - Tệp nhật
+ký. - Tệp hoặc thư mục rỗng.
+
+Người dùng có thể mở mục chi tiết để xem danh sách trước khi quyết định
+xử lý. Việc xóa cần được thực hiện thận trọng, bởi một số tệp có thể
+được ứng dụng sử dụng hoặc có ý nghĩa đối với người dùng.
+
+5.3. Tệp lớn
+
+Mục tệp lớn hiển thị các tệp có dung lượng vượt ngưỡng nhất định. Ảnh
+minh họa đề cập đến các tệp lớn hơn 10 MB.
+
+Thông tin hữu ích nên có: - Tên tệp. - Đường dẫn hoặc thư mục chứa
+tệp. - Dung lượng. - Loại tệp. - Ngày sửa đổi nếu hệ thống cung cấp.
+
+Mục tiêu là giúp người dùng tìm nhanh video, tệp cài đặt hoặc dữ liệu
+lớn đang chiếm nhiều dung lượng.
+
+5.4. Tệp gần đây
+
+Mục này hiển thị những tệp được tạo hoặc cập nhật trong khoảng thời gian
+gần đây. Ảnh minh họa đề cập đến khoảng thời gian 7 ngày.
+
+Người dùng có thể rà soát các tệp mới xuất hiện để xác định dữ liệu cần
+giữ lại hoặc xóa.
+
+5.5. Tệp trùng lặp
+
+Phần giới thiệu ứng dụng có đề cập khả năng tìm tệp trùng lặp. Về mặt
+triển khai, có thể so sánh tên, kích thước và nội dung tệp để xác định
+các bản sao. Không nên chỉ dựa vào tên tệp để kết luận hai tệp giống hệt
+nhau.
+
+======================================================================
+6. CẢM BIẾN TÍCH HỢP – SENSOR INFORMATION
+======================================================================
+
+Khu vực cảm biến cung cấp danh sách các cảm biến mà hệ thống phát hiện
+trên thiết bị. Ảnh minh họa hiển thị tổng số cảm biến có sẵn và các thẻ
+thông tin riêng cho từng cảm biến.
+
+Một số cảm biến nhìn thấy trong ảnh: - Gia tốc kế (Accelerometer). - Từ
+trường (Magnetometer). - Con quay hồi chuyển (Gyroscope). - Cảm biến ánh
+sáng (Light Sensor).
+
+Tùy thiết bị, danh sách có thể bao gồm thêm cảm biến tiệm cận, trọng
+lực, chuyển động hoặc những cảm biến khác.
+
+Thông tin của từng cảm biến có thể bao gồm: - Tên cảm biến. - Nhà sản
+xuất. - Loại hoặc model cảm biến. - Trạng thái wake-up. - Mức tiêu thụ
+điện năng do hệ thống báo cáo. - Dữ liệu đo được theo thời gian thực nếu
+cảm biến và API cho phép.
+
+Với cảm biến có dữ liệu theo trục, ứng dụng có thể trình bày các giá trị
+X, Y, Z. Với cảm biến khác, dữ liệu cần được diễn giải theo đúng loại
+cảm biến.
+
+Mục đích của chức năng: - Giúp người dùng biết điện thoại được trang bị
+những cảm biến nào. - Tra cứu thông tin kỹ thuật của cảm biến. - Quan
+sát dữ liệu cảm biến trong quá trình hoạt động. - Hỗ trợ kiểm tra sơ bộ
+khả năng phản hồi của cảm biến.
+
+Số lượng và loại cảm biến khác nhau giữa các dòng điện thoại. Ứng dụng
+cần hiển thị đúng dữ liệu mà thiết bị thực tế cung cấp.
+
+======================================================================
+7. QUẢN LÝ TẤT CẢ ỨNG DỤNG – APPLICATION MANAGER
+======================================================================
+
+Khu vực ứng dụng hiển thị danh sách phần mềm đã cài đặt trên thiết bị,
+bao gồm ứng dụng do người dùng cài và ứng dụng hệ thống.
+
+Ảnh minh họa có các thông tin: - Tổng số ứng dụng được liệt kê. - Bộ lọc
+ứng dụng hệ thống. - Công cụ sắp xếp. - Nút phân tích. - Biểu tượng và
+tên ứng dụng. - Tên gói (Package Name). - Phiên bản ứng dụng. - API
+Level. - Kiến trúc 64-bit trong ví dụ minh họa.
+
+Các chức năng quản lý có thể gồm: - Xem danh sách ứng dụng. - Tìm kiếm
+theo tên hoặc tên gói. - Lọc ứng dụng người dùng và ứng dụng hệ thống. -
+Sắp xếp danh sách. - Mở trang thông tin chi tiết của ứng dụng. - Xem
+phiên bản và thông tin kỹ thuật. - Phân tích danh sách ứng dụng.
+
+Các thao tác như gỡ cài đặt, buộc dừng, xóa dữ liệu hoặc quản lý ứng
+dụng hệ thống phụ thuộc vào quyền mà Android cho phép. Ứng dụng thông
+thường không thể tùy ý thực hiện mọi thao tác trên ứng dụng hệ thống.
+
+======================================================================
+8. KIỂM TRA THIẾT BỊ – DEVICE TESTING
+======================================================================
+
+Khu vực kiểm tra thiết bị tập hợp các mục hỗ trợ người dùng kiểm tra một
+số thành phần phần cứng.
+
+Các mục xuất hiện trong ảnh gồm:
+
+8.1. Phân tích bộ nhớ Mở công cụ phân tích lưu trữ để xem dung lượng và
+các nhóm tệp trong thiết bị.
+
+8.2. Màn hình Hỗ trợ mở bài kiểm tra màn hình. Một bài kiểm tra có thể
+được thiết kế để hiển thị các màu đơn sắc hoặc hình ảnh kiểm tra nhằm
+giúp người dùng quan sát điểm ảnh, vùng hiển thị và hiện tượng bất
+thường.
+
+8.3. Đèn pin Kiểm tra khả năng bật đèn Flash LED của thiết bị. Việc điều
+khiển cần sử dụng API camera phù hợp và tuân thủ quyền hệ thống.
+
+8.4. Loa ngoài Phát âm thanh kiểm tra để người dùng nghe và đánh giá khả
+năng phát âm thanh của loa ngoài.
+
+8.5. Micro Thu âm thử và phát lại hoặc hiển thị tín hiệu âm thanh để
+người dùng đánh giá khả năng thu âm.
+
+8.6. Loa thoại Hỗ trợ kiểm tra âm thanh qua loa thoại. Cách kiểm tra
+thực tế phụ thuộc vào khả năng truy cập audio của ứng dụng và thiết bị.
+
+8.7. Tiệm cận Kiểm tra phản hồi của cảm biến tiệm cận, thường bằng cách
+quan sát giá trị thay đổi khi đưa vật thể đến gần khu vực cảm biến.
+
+8.8. Cảm biến ánh sáng Quan sát giá trị cảm biến khi thay đổi cường độ
+ánh sáng xung quanh.
+
+Các mục có biểu tượng dấu hỏi trong ảnh có thể là trạng thái chưa kiểm
+tra, hướng dẫn hoặc thông tin hỗ trợ. Không nên mặc định rằng biểu tượng
+đó luôn đồng nghĩa với lỗi phần cứng.
+
+======================================================================
+9. PHẦN CỨNG VÀ HỆ THỐNG – HARDWARE & SYSTEM
+======================================================================
+
+Khu vực này trình bày thông tin kỹ thuật chi tiết của hệ điều hành và
+phần cứng.
+
+9.1. Thông tin hệ điều hành
+
+Ảnh minh họa hiển thị một thẻ giới thiệu phiên bản Android, tên phiên
+bản và ngày phát hành. Phần bên dưới là danh sách thông số chi tiết.
+
+Các trường thông tin có thể gồm: - Tên phiên bản Android. - API Level. -
+Phiên bản SDK. - Số hiệu bản dựng (Build Number). - Thời gian hoặc ngày
+tạo bản dựng. - Build ID. - Cấp độ bản vá bảo mật. - Bootloader. -
+Baseband. - Ngôn ngữ hệ thống. - Múi giờ. - Trạng thái truy cập Root.
+
+Các thông số này giúp người dùng xác định phiên bản phần mềm và cấu hình
+hệ thống hiện tại.
+
+9.2. Thông tin thiết bị
+
+Có thể trình bày: - Nhà sản xuất. - Thương hiệu. - Model. - Tên thiết
+bị. - Mã thiết bị. - Thông tin màn hình. - Độ phân giải. - Mật độ điểm
+ảnh. - Các thông số nhận diện phần cứng mà Android cung cấp.
+
+9.3. Thông tin CPU
+
+Có thể trình bày: - Tên bộ xử lý. - Kiến trúc CPU. - Số lượng lõi. - Tần
+số tối thiểu và tối đa nếu đọc được. - Tần số hiện tại của từng lõi nếu
+hệ thống cho phép. - Thông tin tập lệnh hoặc ABI.
+
+9.4. Thông tin GPU
+
+Có thể trình bày: - Nhà sản xuất GPU. - Tên model GPU. - Phiên bản trình
+kết xuất đồ họa. - Các phần mở rộng đồ họa được hỗ trợ nếu truy xuất
+được.
+
+9.5. RAM và bộ nhớ
+
+Thông tin RAM và bộ nhớ trong có thể được trình bày riêng hoặc liên kết
+với bảng điều khiển: - Tổng dung lượng. - Dung lượng đang sử dụng. -
+Dung lượng còn trống. - Tỷ lệ sử dụng. - Thông tin phân vùng hoặc dung
+lượng lưu trữ mà hệ thống cho phép truy cập.
+
+======================================================================
+10. CÁC NHÓM THÔNG TIN KHÁC TRÊN THANH TAB
+======================================================================
+
+Ngoài các màn hình đã được mô tả chi tiết, ảnh giao diện còn cho thấy
+những tab hoặc nhóm thông tin như vị trí, máy ảnh, nhiệt độ và công cụ.
+
+10.1. Vị trí Có thể là khu vực hiển thị thông tin liên quan đến dịch vụ
+vị trí hoặc GPS. Dữ liệu thực tế phụ thuộc quyền vị trí mà người dùng
+cấp và khả năng của thiết bị.
+
+10.2. Máy ảnh Có thể cung cấp thông tin về camera trước, camera sau và
+các đặc tính mà Android Camera API cho phép truy xuất, chẳng hạn độ phân
+giải hoặc các chế độ hỗ trợ.
+
+10.3. Nhiệt độ Có thể hiển thị thông tin nhiệt độ thiết bị hoặc các vùng
+phần cứng nếu hệ thống cung cấp. Android giới hạn việc truy cập một số
+cảm biến nhiệt trên nhiều thiết bị.
+
+10.4. Công cụ Là khu vực có thể tập hợp các tiện ích bổ sung. Ảnh được
+cung cấp chưa thể hiện đủ nội dung bên trong tab này nên không xác định
+chính xác toàn bộ chức năng.
+
+======================================================================
+11. PHONG CÁCH THIẾT KẾ VÀ TRẢI NGHIỆM NGƯỜI DÙNG
+======================================================================
+
+11.1. Màu sắc - Nền chủ đạo là trắng hoặc xám rất nhạt. - Màu xanh lá
+hoặc xanh ngọc dùng làm màu nhấn. - Màu chữ chính là đen hoặc xám đậm. -
+Màu xám được dùng cho mô tả và thông tin phụ. - Một số trạng thái cảnh
+báo có thể dùng màu khác để phân biệt.
+
+11.2. Thành phần giao diện - Thanh tiêu đề. - Thanh tab ngang. - Thẻ
+thông tin. - Biểu tượng chức năng. - Thanh tiến trình. - Biểu đồ hình
+tròn hoặc vành khuyên. - Danh sách cuộn. - Nút mở chi tiết. - Các chỉ số
+dạng văn bản.
+
+11.3. Trải nghiệm sử dụng Thông tin được chia thành nhiều nhóm rõ ràng
+để người dùng không phải đọc một danh sách kỹ thuật quá dài. Những chỉ
+số quan trọng được đặt trong bảng điều khiển; các thông tin chuyên sâu
+được chuyển sang tab tương ứng.
+
+======================================================================
+12. GỢI Ý KIẾN TRÚC KHI PHÁT TRIỂN MỘT ỨNG DỤNG TƯƠNG TỰ
+======================================================================
+
+Nếu xây dựng một ứng dụng có chức năng tương tự, có thể chia thành các
+module độc lập:
+
+-   DeviceInfoModule: thu thập thông tin nhận diện thiết bị.
+-   SystemInfoModule: đọc thông tin hệ điều hành và bản dựng.
+-   CpuMonitorModule: hiển thị thông tin CPU và tần số lõi khi được
+    phép.
+-   MemoryMonitorModule: theo dõi RAM.
+-   StorageAnalyzerModule: phân loại và phân tích tệp lưu trữ.
+-   BatteryMonitorModule: theo dõi pin, điện áp và nhiệt độ khi API cung
+    cấp.
+-   NetworkMonitorModule: hiển thị trạng thái mạng và thống kê lưu lượng
+    phù hợp.
+-   SensorModule: liệt kê cảm biến và nhận dữ liệu cảm biến.
+-   AppManagerModule: truy vấn danh sách ứng dụng.
+-   HardwareTestModule: cung cấp các bài kiểm tra phần cứng.
+-   FloatingWidgetModule: hiển thị tiện ích giám sát nổi.
+-   SettingsModule: quản lý tùy chọn và quyền của ứng dụng.
+
+Một số API Android có thể tham khảo: - android.os.Build: thông tin bản
+dựng và thiết bị. - ActivityManager: một số thông tin về bộ nhớ hệ
+thống. - BatteryManager: thông tin pin. - SensorManager: danh sách và dữ
+liệu cảm biến. - PackageManager: thông tin ứng dụng. - StorageManager và
+các API lưu trữ: thông tin bộ nhớ. - ConnectivityManager: trạng thái kết
+nối mạng. - WifiManager: một số thông tin Wi-Fi tùy quyền và phiên bản
+Android. - CameraManager: thông tin và khả năng camera. - WindowManager:
+thông tin màn hình và hiển thị cửa sổ. - API âm thanh: hỗ trợ xây dựng
+bài kiểm tra loa và micro.
+
+Các API và quyền truy cập thay đổi theo phiên bản Android. Một số dữ
+liệu nhạy cảm hoặc dữ liệu phần cứng cấp thấp có thể bị giới hạn, không
+có sẵn hoặc chỉ truy cập được trên một số thiết bị. Khi phát triển cần
+kiểm tra phiên bản Android, xử lý trường hợp không có dữ liệu và giải
+thích rõ cho người dùng khi một chỉ số không thể đọc được.
+
+======================================================================
+13. GIỚI HẠN VÀ LƯU Ý KỸ THUẬT
+======================================================================
+
+-   Không phải điện thoại Android nào cũng có cùng số lượng hoặc cùng
+    loại cảm biến.
+-   Một số thông số CPU, GPU và nhiệt độ có thể bị hệ điều hành giới
+    hạn.
+-   Dữ liệu pin và nhiệt độ phụ thuộc phần cứng và API mà nhà sản xuất
+    cung cấp.
+-   Danh sách ứng dụng có thể bị giới hạn bởi cơ chế hiển thị gói ứng
+    dụng của Android.
+-   Việc truy cập tệp bị giới hạn bởi cơ chế Scoped Storage trên các
+    phiên bản Android mới.
+-   Tính năng hiển thị nổi cần quyền phù hợp và phải tuân thủ quy định
+    của Android.
+-   Đo tốc độ mạng, FPS hoặc hiệu năng cần phương pháp đo riêng; không
+    nên coi mọi giá trị minh họa là số liệu hệ thống luôn có sẵn.
+-   Chức năng kiểm tra phần cứng chỉ có thể đưa ra đánh giá trong phạm
+    vi phép thử mà ứng dụng thực hiện, không thay thế thiết bị chẩn đoán
+    chuyên dụng.
+-   Việc xóa tệp cần có bước xác nhận và nên hiển thị rõ tên, đường dẫn,
+    dung lượng trước khi thực hiện.
+
+======================================================================
+14. TỔNG KẾT
+======================================================================
+
+Device Info là một ứng dụng Android đa chức năng thuộc nhóm thông tin
+thiết bị, giám sát hệ thống và chẩn đoán phần cứng.
+
+Điểm nổi bật của ứng dụng là tập hợp nhiều nhóm công cụ trong một giao
+diện: 1. Bảng điều khiển tổng quan thiết bị. 2. Giám sát tài nguyên và
+tiện ích nổi. 3. Phân tích bộ nhớ lưu trữ. 4. Xem thông tin cảm biến. 5.
+Quản lý và phân tích ứng dụng. 6. Kiểm tra một số thành phần phần cứng.
+7. Tra cứu thông tin phần cứng và hệ điều hành.
+
+Ứng dụng phù hợp với người dùng muốn tìm hiểu cấu hình điện thoại, theo
+dõi hoạt động hệ thống, kiểm tra sơ bộ phần cứng và quản lý dữ liệu lưu
+trữ.
+
+Nếu phát triển lại, nên ưu tiên độ chính xác của dữ liệu, cập nhật thông
+số hợp lý, giao diện dễ đọc, quản lý quyền minh bạch và bảo vệ dữ liệu
+cá nhân. Những tính năng phụ thuộc phần cứng hoặc quyền Android cần có
+cơ chế thông báo rõ ràng khi thiết bị không hỗ trợ.
+
+HẾT TÀI LIỆU
