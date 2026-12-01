@@ -12,6 +12,7 @@ enum class AppTab(val title: String) {
     STORAGE("Bộ nhớ"),
     SENSORS("Cảm biến"),
     APPS("Ứng dụng"),
+    BACKGROUND("Chạy ngầm"),
     TESTS("Kiểm tra"),
     LOCATION("Vị trí"),
     CAMERA("Máy ảnh"),
@@ -296,6 +297,7 @@ data class ThermalSummary(
 )
 
 enum class FloatingMetric(val label: String) {
+    PERFORMANCE("Hiệu năng"),
     RAM("RAM"),
     STORAGE("Bộ nhớ trống"),
     BATTERY_PCT("Pin %"),
@@ -320,3 +322,46 @@ data class FloatingMonitorConfig(
         FloatingMetric.FPS
     )
 )
+
+enum class BackgroundProcessState {
+    FOREGROUND_SERVICE,
+    RUNNING_PROCESS,
+    RECENTLY_ACTIVE,
+    NOT_STOPPED,
+    FORCE_STOPPED;
+
+    val isActiveBackground: Boolean
+        get() = this == FOREGROUND_SERVICE || this == RUNNING_PROCESS || this == RECENTLY_ACTIVE
+}
+
+enum class BackgroundFilter {
+    ACTIVE_USER,
+    ACTIVE_ALL,
+    STOPPED
+}
+
+data class BackgroundProcessInfo(
+    val packageName: String,
+    val appName: String,
+    val icon: Drawable?,
+    val isSystemApp: Boolean,
+    val state: BackgroundProcessState,
+    val pid: Int? = null,
+    val memoryPssBytes: Long? = null,
+    val lastActiveTimeMs: Long? = null,
+    val activeServiceCount: Int = 0,
+    val isCurrentApp: Boolean = false
+)
+
+data class BackgroundScanResult(
+    val hasUsageAccess: Boolean,
+    val canSeeExternalProcesses: Boolean,
+    val processes: List<BackgroundProcessInfo>,
+    val activeUserCount: Int,
+    val activeSystemCount: Int,
+    val forceStoppedCount: Int,
+    val scannedAtMs: Long
+) {
+    val activeAllCount: Int
+        get() = activeUserCount + activeSystemCount
+}

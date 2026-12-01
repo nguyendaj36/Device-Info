@@ -12,17 +12,21 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import com.example.data.model.BatteryInfo
+import com.example.data.model.CpuInfo
 import com.example.data.model.NetworkInfo
 import com.example.data.model.RamInfo
 import com.example.data.model.ThermalSummary
 import com.example.data.model.ThermalZoneInfo
 import java.io.File
+import kotlin.math.roundToInt
 
 class LiveTelemetryCollector(private val context: Context) {
 
     private var lastRxBytes: Long = TrafficStats.getTotalRxBytes().coerceAtLeast(0L)
     private var lastTxBytes: Long = TrafficStats.getTotalTxBytes().coerceAtLeast(0L)
     private var lastSampleTimeMs: Long = System.currentTimeMillis()
+    private var lastCpuTotal: Long = 0L
+    private var lastCpuIdle: Long = 0L
 
     fun collectRamInfo(): RamInfo {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -276,5 +280,110 @@ class LiveTelemetryCollector(private val context: Context) {
             zones = zones.take(24),
             sysfsRestricted = restricted && zones.isEmpty()
         )
+    }
+
+    fun collectCpuUsagePercent(cpuInfo: CpuInfo?): Int? {
+        // 1. Try /proc/stat delta (most accurate system-wide CPU %)
+        val procStatPct = runCatching {
+            val file = File("/proc/stat")
+            if (!file.exists() || !file.canRead()) return@runCatching null
+            val line = file.bufferedReader().use { it.readLine() } ?: return@runCatching null
+            if (!line.startsWith("cpu ")) return@runCatching null
+            val parts = line.trim().split(Regex("\\s+")).drop(1).mapNotNull { it.toLongOrNull() }
+            if (parts.size < 4) return@runCatching null
+            val idle = parts[3] + (parts.getOrNull(4) ?: 0L)
+            val total = parts.sum()
+            val pct = if (lastCpuTotal > 0L && total > lastCpuTotal) {
+                val deltaTotal = total - lastCpuTotal
+                val deltaIdle = (idle - lastCpuIdle).coerceAtLeast(0L)
+                (((deltaTotal - deltaIdle).toDouble() / deltaTotal.toDouble()) * 100.0)
+                    .roundToInt().coerceIn(0, 100)
+            } else {
+                null
+            }
+            lastCpuTotal = total
+            lastCpuIdle = idle
+            pct
+        }.getOrNull()
+        if (procStatPct != null) return procStatPct
+
+        // 2. Fallback: scaling_cur_freq / cpuinfo_max_freq across online cores
+        if (cpuInfo != null && cpuInfo.cores.isNotEmpty()) {
+            val ratios = cpuInfo.cores.mapNotNull { core ->
+                val cur = core.currentFreqKhz
+                val max = core.maxFreqKhz
+                if (cur != null && max != null && max > 0L) {
+                    (cur.toDouble() / max.toDouble()) * 100.0
+                } else null
+            }
+            if (ratios.isNotEmpty()) {
+                return ratios.average().roundToInt().coerceIn(0, 100)
+            }
+        }
+
+        // 3. Fallback: /proc/loadavg normalized by core count
+        val loadAvgPct = runCatching {
+            val f = File("/proc/loadavg")
+            if (!f.exists() || !f.canRead()) return@runCatching null
+            val first = f.readText().trim().split(Regex("\\s+")).firstOrNull()?.toDoubleOrNull()
+                ?: return@runCatching null
+            val cores = (cpuInfo?.coreCount ?: Runtime.getRuntime().availableProcessors()).coerceAtLeast(1)
+            ((first / cores.toDouble()) * 100.0).roundToInt().coerceIn(0, 100)
+        }.getOrNull()
+        return loadAvgPct
+    }
+
+    fun collectGpuUsagePercent(): Int? {
+        // 1. Qualcomm Adreno gpu_busy_percentage
+        runCatching {
+            val f = File("/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage")
+            if (f.exists() && f.canRead()) {
+                val pct = f.readText().trim().removeSuffix("%").trim().toDoubleOrNull()
+                if (pct != null) return pct.roundToInt().coerceIn(0, 100)
+            }
+        }
+        // 2. Qualcomm Adreno gpubusy ("busy total")
+        runCatching {
+            val f = File("/sys/class/kgsl/kgsl-3d0/gpubusy")
+            if (f.exists() && f.canRead()) {
+                val nums = f.readText().trim().split(Regex("\\s+")).mapNotNull { it.toLongOrNull() }
+                if (nums.size >= 2 && nums[1] > 0L) {
+                    return ((nums[0].toDouble() / nums[1].toDouble()) * 100.0).roundToInt().coerceIn(0, 100)
+                }
+            }
+        }
+        // 3. ARM Mali utilisation
+        val maliCandidates = listOf(
+            "/sys/class/misc/mali0/device/utilisation",
+            "/sys/kernel/gpu/gpu_busy"
+        )
+        for (path in maliCandidates) {
+            runCatching {
+                val f = File(path)
+                if (f.exists() && f.canRead()) {
+                    val v = f.readText().trim().removeSuffix("%").trim().toDoubleOrNull()
+                    if (v != null) return v.roundToInt().coerceIn(0, 100)
+                }
+            }
+        }
+        // 4. Generic devfreq GPU cur_freq / max_freq
+        runCatching {
+            val devfreq = File("/sys/class/devfreq")
+            if (devfreq.exists() && devfreq.isDirectory) {
+                val gpuDir = devfreq.listFiles()?.firstOrNull {
+                    it.isDirectory && (it.name.contains("gpu", ignoreCase = true) ||
+                        it.name.contains("kgsl", ignoreCase = true) ||
+                        it.name.contains("mali", ignoreCase = true))
+                }
+                if (gpuDir != null) {
+                    val cur = File(gpuDir, "cur_freq").takeIf { it.canRead() }?.readText()?.trim()?.toLongOrNull()
+                    val max = File(gpuDir, "max_freq").takeIf { it.canRead() }?.readText()?.trim()?.toLongOrNull()
+                    if (cur != null && max != null && max > 0L) {
+                        return ((cur.toDouble() / max.toDouble()) * 100.0).roundToInt().coerceIn(0, 100)
+                    }
+                }
+            }
+        }
+        return null
     }
 }

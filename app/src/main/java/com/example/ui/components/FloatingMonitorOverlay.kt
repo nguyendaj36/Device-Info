@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +54,11 @@ import com.example.ui.i18n.localizedShortChipLabel
 import com.example.ui.theme.MonoMetricSmall
 import java.util.Locale
 import kotlin.math.roundToInt
+
+private sealed class FloatingChipItem {
+    data class Single(val label: String, val value: String) : FloatingChipItem()
+    data class ThreeRows(val label: String, val rows: List<Pair<String, String>>) : FloatingChipItem()
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -132,30 +140,76 @@ fun FloatingMonitorOverlay(
                         horizontalArrangement = Arrangement.spacedBy((5 * scale).dp),
                         verticalArrangement = Arrangement.spacedBy((5 * scale).dp)
                     ) {
-                        shown.forEach { (label, value) ->
-                            Column(
-                                modifier = Modifier
-                                    .background(
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        shape = RoundedCornerShape((8 * scale).dp)
-                                    )
-                                    .padding(horizontal = (7 * scale).dp, vertical = (4 * scale).dp)
-                            ) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = (9.5f * scale).sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = value,
-                                    style = MonoMetricSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = (11f * scale).sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
+                        shown.forEach { item ->
+                            when (item) {
+                                is FloatingChipItem.Single -> {
+                                    Column(
+                                        modifier = Modifier
+                                            .background(
+                                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                                shape = RoundedCornerShape((8 * scale).dp)
+                                            )
+                                            .padding(horizontal = (7 * scale).dp, vertical = (4 * scale).dp)
+                                    ) {
+                                        Text(
+                                            text = item.label,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontSize = (9.5f * scale).sp
+                                            ),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            text = item.value,
+                                            style = MonoMetricSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = (11f * scale).sp
+                                            ),
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+                                is FloatingChipItem.ThreeRows -> {
+                                    Column(
+                                        modifier = Modifier
+                                            .background(
+                                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                                shape = RoundedCornerShape((8 * scale).dp)
+                                            )
+                                            .padding(horizontal = (8 * scale).dp, vertical = (5 * scale).dp)
+                                    ) {
+                                        Text(
+                                            text = item.label,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontSize = (9.5f * scale).sp,
+                                                fontWeight = FontWeight.SemiBold
+                                            ),
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        item.rows.forEach { (rowName, rowVal) ->
+                                            Row(
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = rowName,
+                                                    style = MaterialTheme.typography.labelSmall.copy(
+                                                        fontSize = (10f * scale).sp
+                                                    ),
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                                Spacer(modifier = Modifier.width((10 * scale).dp))
+                                                Text(
+                                                    text = rowVal,
+                                                    style = MonoMetricSmall.copy(
+                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = (10.5f * scale).sp
+                                                    ),
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -177,7 +231,7 @@ fun FloatingMonitorOverlay(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Đóng giám sát nổi",
+                            contentDescription = "Close",
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size((13 * scale).dp)
                         )
@@ -192,67 +246,104 @@ private fun buildFloatingChips(
     state: DeviceInfoUiState,
     enabled: Set<FloatingMetric>,
     lang: LanguagePreference
-): List<Pair<String, String>> {
-    val list = mutableListOf<Pair<String, String>>()
+): List<FloatingChipItem> {
+    val list = mutableListOf<FloatingChipItem>()
+    if (FloatingMetric.PERFORMANCE in enabled) {
+        val ramPct = state.ramInfo?.let { "${it.usedPercent.toInt()}%" } ?: "--%"
+        val gpuPct = state.gpuUsagePercent?.let { "$it%" } ?: "N/A"
+        val cpuPct = state.cpuUsagePercent?.let { "$it%" } ?: "N/A"
+        list.add(
+            FloatingChipItem.ThreeRows(
+                label = FloatingMetric.PERFORMANCE.localizedShortChipLabel(lang),
+                rows = listOf(
+                    "RAM" to ramPct,
+                    "GPU" to gpuPct,
+                    "CPU" to cpuPct
+                )
+            )
+        )
+    }
     if (FloatingMetric.RAM in enabled) {
         val ram = state.ramInfo
         list.add(
-            FloatingMetric.RAM.localizedShortChipLabel(lang) to if (ram != null) {
-                "${ram.usedPercent.toInt()}% (${FormatUtils.formatBytes(ram.usedBytes)})"
-            } else "--"
+            FloatingChipItem.Single(
+                FloatingMetric.RAM.localizedShortChipLabel(lang),
+                if (ram != null) "${ram.usedPercent.toInt()}% (${FormatUtils.formatBytes(ram.usedBytes)})" else "--"
+            )
         )
     }
     if (FloatingMetric.STORAGE in enabled) {
         val free = state.storageResult?.internalVolume?.freeBytes
         list.add(
-            FloatingMetric.STORAGE.localizedShortChipLabel(lang) to
+            FloatingChipItem.Single(
+                FloatingMetric.STORAGE.localizedShortChipLabel(lang),
                 if (free != null) FormatUtils.formatBytes(free) else "--"
+            )
         )
     }
     if (FloatingMetric.BATTERY_PCT in enabled) {
         val pct = state.batteryInfo?.levelPercent
         list.add(
-            FloatingMetric.BATTERY_PCT.localizedShortChipLabel(lang) to
+            FloatingChipItem.Single(
+                FloatingMetric.BATTERY_PCT.localizedShortChipLabel(lang),
                 if (pct != null) "$pct%" else "--"
+            )
         )
     }
     if (FloatingMetric.BATTERY_TEMP in enabled) {
         val temp = state.batteryInfo?.temperatureC
         list.add(
-            FloatingMetric.BATTERY_TEMP.localizedShortChipLabel(lang) to
+            FloatingChipItem.Single(
+                FloatingMetric.BATTERY_TEMP.localizedShortChipLabel(lang),
                 if (temp != null) String.format(Locale.getDefault(), "%.1f°C", temp) else "--"
+            )
         )
     }
     if (FloatingMetric.BATTERY_VOLT in enabled) {
         val volt = state.batteryInfo?.voltageMv
         list.add(
-            FloatingMetric.BATTERY_VOLT.localizedShortChipLabel(lang) to
+            FloatingChipItem.Single(
+                FloatingMetric.BATTERY_VOLT.localizedShortChipLabel(lang),
                 if (volt != null) "$volt mV" else "--"
+            )
         )
     }
     if (FloatingMetric.BATTERY_CURRENT in enabled) {
         val cur = state.batteryInfo?.currentNowMa
         list.add(
-            FloatingMetric.BATTERY_CURRENT.localizedShortChipLabel(lang) to
+            FloatingChipItem.Single(
+                FloatingMetric.BATTERY_CURRENT.localizedShortChipLabel(lang),
                 if (cur != null) "$cur mA" else "N/A"
+            )
         )
     }
     if (FloatingMetric.CPU_FREQ in enabled) {
         val maxKhz = state.cpuInfo?.cores?.mapNotNull { it.currentFreqKhz }?.maxOrNull()
         list.add(
-            FloatingMetric.CPU_FREQ.localizedShortChipLabel(lang) to FormatUtils.formatFreqKhz(maxKhz)
+            FloatingChipItem.Single(
+                FloatingMetric.CPU_FREQ.localizedShortChipLabel(lang),
+                FormatUtils.formatFreqKhz(maxKhz)
+            )
         )
     }
     if (FloatingMetric.NETWORK in enabled) {
         val net = state.networkInfo
         list.add(
-            FloatingMetric.NETWORK.localizedShortChipLabel(lang) to if (net != null) {
-                "↓${FormatUtils.formatSpeedBps(net.downloadSpeedBps)}  ↑${FormatUtils.formatSpeedBps(net.uploadSpeedBps)}"
-            } else "--"
+            FloatingChipItem.Single(
+                FloatingMetric.NETWORK.localizedShortChipLabel(lang),
+                if (net != null) {
+                    "↓${FormatUtils.formatSpeedBps(net.downloadSpeedBps)}  ↑${FormatUtils.formatSpeedBps(net.uploadSpeedBps)}"
+                } else "--"
+            )
         )
     }
     if (FloatingMetric.FPS in enabled) {
-        list.add(FloatingMetric.FPS.localizedShortChipLabel(lang) to "${state.fpsValue} fps")
+        list.add(
+            FloatingChipItem.Single(
+                FloatingMetric.FPS.localizedShortChipLabel(lang),
+                "${state.fpsValue} fps"
+            )
+        )
     }
     return list
 }

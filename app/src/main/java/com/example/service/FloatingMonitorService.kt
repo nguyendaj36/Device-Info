@@ -313,7 +313,9 @@ class FloatingMonitorService : Service() {
                     val net = liveCollector.collectNetworkInfo()
                     val cpu = systemCollector.collectCpuInfo()
                     val (internalStorage, _) = storageAnalyzer.collectVolumeStats()
-                    OverlayMetricsSnapshot(ram, bat, net, cpu, internalStorage.freeBytes)
+                    val cpuPct = liveCollector.collectCpuUsagePercent(cpu)
+                    val gpuPct = liveCollector.collectGpuUsagePercent()
+                    OverlayMetricsSnapshot(ram, bat, net, cpu, internalStorage.freeBytes, cpuPct, gpuPct)
                 }
                 lastSnapshot = snapshot
                 renderMetrics(snapshot)
@@ -327,8 +329,15 @@ class FloatingMonitorService : Service() {
         val battery: com.example.data.model.BatteryInfo,
         val network: com.example.data.model.NetworkInfo,
         val cpu: com.example.data.model.CpuInfo,
-        val freeStorageBytes: Long
+        val freeStorageBytes: Long,
+        val cpuUsagePercent: Int?,
+        val gpuUsagePercent: Int?
     )
+
+    private sealed class ServiceChip {
+        data class Single(val label: String, val value: String) : ServiceChip()
+        data class ThreeRows(val label: String, val rows: List<Pair<String, String>>) : ServiceChip()
+    }
 
     private fun applyCardThemeAndScale(prefs: UserAppPreferences) {
         val container = cardContainer ?: return
@@ -389,62 +398,95 @@ class FloatingMonitorService : Service() {
         val chipBg = if (isDark) Color.parseColor("#1C2B28") else Color.parseColor("#EBF2F0")
         val labelColor = if (isDark) Color.parseColor("#9AB0AB") else Color.parseColor("#52636D")
         val valueColor = if (isDark) Color.parseColor("#ECF4F2") else Color.parseColor("#0F172A")
+        val accentColor = if (isDark) Color.parseColor("#2DD4BF") else Color.parseColor("#00897B")
 
-        val entries = mutableListOf<Pair<String, String>>()
+        val entries = mutableListOf<ServiceChip>()
         val enabled = config.enabledMetrics
+        if (FloatingMetric.PERFORMANCE in enabled) {
+            entries.add(
+                ServiceChip.ThreeRows(
+                    label = FloatingMetric.PERFORMANCE.localizedShortChipLabel(lang),
+                    rows = listOf(
+                        "RAM" to "${snapshot.ram.usedPercent.toInt()}%",
+                        "GPU" to (snapshot.gpuUsagePercent?.let { "$it%" } ?: "N/A"),
+                        "CPU" to (snapshot.cpuUsagePercent?.let { "$it%" } ?: "N/A")
+                    )
+                )
+            )
+        }
         if (FloatingMetric.RAM in enabled) {
             entries.add(
-                FloatingMetric.RAM.localizedShortChipLabel(lang) to
+                ServiceChip.Single(
+                    FloatingMetric.RAM.localizedShortChipLabel(lang),
                     "${snapshot.ram.usedPercent.toInt()}% (${FormatUtils.formatBytes(snapshot.ram.usedBytes)})"
+                )
             )
         }
         if (FloatingMetric.STORAGE in enabled) {
             entries.add(
-                FloatingMetric.STORAGE.localizedShortChipLabel(lang) to
+                ServiceChip.Single(
+                    FloatingMetric.STORAGE.localizedShortChipLabel(lang),
                     FormatUtils.formatBytes(snapshot.freeStorageBytes)
+                )
             )
         }
         if (FloatingMetric.BATTERY_PCT in enabled) {
             entries.add(
-                FloatingMetric.BATTERY_PCT.localizedShortChipLabel(lang) to
+                ServiceChip.Single(
+                    FloatingMetric.BATTERY_PCT.localizedShortChipLabel(lang),
                     "${snapshot.battery.levelPercent}%"
+                )
             )
         }
         if (FloatingMetric.BATTERY_TEMP in enabled) {
             entries.add(
-                FloatingMetric.BATTERY_TEMP.localizedShortChipLabel(lang) to
+                ServiceChip.Single(
+                    FloatingMetric.BATTERY_TEMP.localizedShortChipLabel(lang),
                     String.format(Locale.getDefault(), "%.1f°C", snapshot.battery.temperatureC)
+                )
             )
         }
         if (FloatingMetric.BATTERY_VOLT in enabled) {
             entries.add(
-                FloatingMetric.BATTERY_VOLT.localizedShortChipLabel(lang) to
+                ServiceChip.Single(
+                    FloatingMetric.BATTERY_VOLT.localizedShortChipLabel(lang),
                     "${snapshot.battery.voltageMv} mV"
+                )
             )
         }
         if (FloatingMetric.BATTERY_CURRENT in enabled) {
             entries.add(
-                FloatingMetric.BATTERY_CURRENT.localizedShortChipLabel(lang) to
-                    (snapshot.battery.currentNowMa?.let { "$it mA" } ?: "N/A")
+                ServiceChip.Single(
+                    FloatingMetric.BATTERY_CURRENT.localizedShortChipLabel(lang),
+                    snapshot.battery.currentNowMa?.let { "$it mA" } ?: "N/A"
+                )
             )
         }
         if (FloatingMetric.CPU_FREQ in enabled) {
             val maxKhz = snapshot.cpu.cores.mapNotNull { it.currentFreqKhz }.maxOrNull()
             entries.add(
-                FloatingMetric.CPU_FREQ.localizedShortChipLabel(lang) to
+                ServiceChip.Single(
+                    FloatingMetric.CPU_FREQ.localizedShortChipLabel(lang),
                     FormatUtils.formatFreqKhz(maxKhz)
+                )
             )
         }
         if (FloatingMetric.NETWORK in enabled) {
             val dl = FormatUtils.formatSpeedBps(snapshot.network.downloadSpeedBps)
             val ul = FormatUtils.formatSpeedBps(snapshot.network.uploadSpeedBps)
             entries.add(
-                FloatingMetric.NETWORK.localizedShortChipLabel(lang) to "↓$dl  ↑$ul"
+                ServiceChip.Single(
+                    FloatingMetric.NETWORK.localizedShortChipLabel(lang),
+                    "↓$dl  ↑$ul"
+                )
             )
         }
         if (FloatingMetric.FPS in enabled) {
             entries.add(
-                FloatingMetric.FPS.localizedShortChipLabel(lang) to "$currentFps fps"
+                ServiceChip.Single(
+                    FloatingMetric.FPS.localizedShortChipLabel(lang),
+                    "$currentFps fps"
+                )
             )
         }
 
@@ -460,7 +502,7 @@ class FloatingMonitorService : Service() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
-            rowItems.forEachIndexed { idx, (lbl, value) ->
+            rowItems.forEachIndexed { idx, item ->
                 val chip = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     background = GradientDrawable().apply {
@@ -470,20 +512,56 @@ class FloatingMonitorService : Service() {
                     }
                     setPadding(chipPadH, chipPadV, chipPadH, chipPadV)
                 }
-                val lblTv = TextView(this).apply {
-                    text = lbl
-                    setTextColor(labelColor)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.0f * scale)
+                when (item) {
+                    is ServiceChip.Single -> {
+                        val lblTv = TextView(this).apply {
+                            text = item.label
+                            setTextColor(labelColor)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.0f * scale)
+                        }
+                        val valTv = TextView(this).apply {
+                            text = item.value
+                            setTextColor(valueColor)
+                            typeface = Typeface.MONOSPACE
+                            setTypeface(typeface, Typeface.BOLD)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.2f * scale)
+                        }
+                        chip.addView(lblTv)
+                        chip.addView(valTv)
+                    }
+                    is ServiceChip.ThreeRows -> {
+                        val headerTv = TextView(this).apply {
+                            text = item.label
+                            setTextColor(accentColor)
+                            typeface = Typeface.DEFAULT_BOLD
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.0f * scale)
+                        }
+                        chip.addView(headerTv)
+                        item.rows.forEach { (rName, rVal) ->
+                            val rLayout = LinearLayout(this).apply {
+                                orientation = LinearLayout.HORIZONTAL
+                                gravity = Gravity.CENTER_VERTICAL
+                            }
+                            val nameTv = TextView(this).apply {
+                                text = rName
+                                setTextColor(labelColor)
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.2f * scale)
+                                setPadding(0, 0, (dp(8) * scale).roundToInt(), 0)
+                            }
+                            val valTv = TextView(this).apply {
+                                text = rVal
+                                setTextColor(valueColor)
+                                typeface = Typeface.MONOSPACE
+                                setTypeface(typeface, Typeface.BOLD)
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.0f * scale)
+                                gravity = Gravity.END
+                            }
+                            rLayout.addView(nameTv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                            rLayout.addView(valTv)
+                            chip.addView(rLayout)
+                        }
+                    }
                 }
-                val valTv = TextView(this).apply {
-                    text = value
-                    setTextColor(valueColor)
-                    typeface = Typeface.MONOSPACE
-                    setTypeface(typeface, Typeface.BOLD)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.2f * scale)
-                }
-                chip.addView(lblTv)
-                chip.addView(valTv)
 
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,

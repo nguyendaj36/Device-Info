@@ -70,6 +70,7 @@ import com.example.ui.i18n.localizedTitle
 import com.example.ui.i18n.tr
 import com.example.ui.i18n.trText
 import com.example.ui.screens.AppManagerScreen
+import com.example.ui.screens.BackgroundProcessesScreen
 import com.example.ui.screens.BatteryScreen
 import com.example.ui.screens.CameraScreen
 import com.example.ui.screens.CpuGpuScreen
@@ -126,6 +127,7 @@ fun DeviceInfoApp(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshOverlayPermissionAndSyncService()
+                viewModel.refreshBackgroundProcesses()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -396,6 +398,15 @@ fun DeviceInfoApp(
                         onFilterChange = viewModel::updateAppFilter,
                         onSortChange = viewModel::updateAppSort,
                         onCopied = onCopied
+                    )
+                    AppTab.BACKGROUND -> BackgroundProcessesScreen(
+                        uiState = uiState,
+                        onRefresh = viewModel::refreshBackgroundProcesses,
+                        onFilterChange = viewModel::updateBackgroundFilter,
+                        onSearchChange = viewModel::updateBackgroundSearch,
+                        onStopSingle = viewModel::stopSingleBackgroundApp,
+                        onStopAllBackground = viewModel::stopAllBackgroundApps,
+                        onDismissActionMessage = viewModel::clearBackgroundActionMessage
                     )
                     AppTab.TESTS -> HardwareTestsScreen(
                         uiState = uiState,

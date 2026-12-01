@@ -196,6 +196,20 @@ fun DashboardScreen(
                                 )
                             }
                         }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { onNavigateTab(AppTab.BACKGROUND) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = uiState.backgroundScan?.let {
+                                    tr(
+                                        "Xem & dừng tiến trình nền (${it.activeUserCount} ứng dụng)",
+                                        "Inspect & Stop Background Tasks (${it.activeUserCount} apps)"
+                                    )
+                                } ?: tr("Xem & dừng tiến trình nền", "Inspect & Stop Background Tasks")
+                            )
+                        }
                     } else {
                         Text(tr("Đang đo bộ nhớ RAM...", "Measuring RAM..."), style = MaterialTheme.typography.bodyMedium)
                     }

@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.collector.AppManagerCollector
+import com.example.data.collector.BackgroundProcessCollector
 import com.example.data.collector.CameraAndLocationCollector
 import com.example.data.collector.FormatUtils
 import com.example.data.collector.LiveNotificationMonitor
@@ -22,6 +23,9 @@ import com.example.data.model.AppAnalysisSummary
 import com.example.data.model.AppFilter
 import com.example.data.model.AppSort
 import com.example.data.model.AppTab
+import com.example.data.model.BackgroundFilter
+import com.example.data.model.BackgroundProcessState
+import com.example.data.model.BackgroundScanResult
 import com.example.data.model.BatteryInfo
 import com.example.data.model.CameraSpecInfo
 import com.example.data.model.CpuInfo
@@ -40,6 +44,7 @@ import com.example.data.model.SystemOsInfo
 import com.example.data.model.ThermalSummary
 import com.example.service.FloatingMonitorService
 import com.example.ui.i18n.LanguagePreference
+import com.example.ui.i18n.trText
 import com.example.ui.theme.ThemePreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -75,9 +80,17 @@ data class DeviceInfoUiState(
     val appSearchQuery: String = "",
     val appFilter: AppFilter = AppFilter.ALL,
     val appSort: AppSort = AppSort.NAME_ASC,
+    val backgroundScan: BackgroundScanResult? = null,
+    val backgroundLoading: Boolean = false,
+    val backgroundFilter: BackgroundFilter = BackgroundFilter.ACTIVE_USER,
+    val backgroundSearchQuery: String = "",
+    val backgroundActionMessage: String? = null,
+    val backgroundActionPackage: String? = null,
     val cameraSpecs: List<CameraSpecInfo> = emptyList(),
     val locationTelemetry: LocationTelemetry? = null,
     val fpsValue: Int = 60,
+    val cpuUsagePercent: Int? = null,
+    val gpuUsagePercent: Int? = null,
     val hasOverlayPermission: Boolean = false,
     val showOverlayPermissionDialog: Boolean = false,
     val showSettingsSheet: Boolean = false,
@@ -91,6 +104,7 @@ class DeviceInfoViewModel(application: Application) : AndroidViewModel(applicati
     private val storageAnalyzer = StorageAnalyzer(application)
     private val sensorCollector = SensorHardwareCollector(application)
     private val appCollector = AppManagerCollector(application)
+    private val backgroundCollector = BackgroundProcessCollector(application)
     private val cameraAndLocationCollector = CameraAndLocationCollector(application)
     private val prefsRepo = PreferencesRepository(application)
     private val notificationMonitor = LiveNotificationMonitor(application)
@@ -156,6 +170,7 @@ class DeviceInfoViewModel(application: Application) : AndroidViewModel(applicati
         }
 
         loadInstalledApps()
+        refreshBackgroundProcesses()
     }
 
     fun loadInstalledApps() {
@@ -176,29 +191,33 @@ class DeviceInfoViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             while (isActive) {
                 val interval = _uiState.value.preferences.refreshIntervalMs.coerceIn(500L, 10_000L)
-                val (ram, battery, net, cpu, thermal, sysOs) = withContext(Dispatchers.IO) {
+                val snap = withContext(Dispatchers.IO) {
                     val r = liveCollector.collectRamInfo()
                     val b = liveCollector.collectBatteryInfo()
                     val n = liveCollector.collectNetworkInfo()
                     val c = systemCollector.collectCpuInfo()
                     val t = liveCollector.collectThermalSummary(b.temperatureC)
                     val s = systemCollector.collectSystemOsInfo()
-                    TelemetrySnapshot(r, b, n, c, t, s)
+                    val cpuPct = liveCollector.collectCpuUsagePercent(c)
+                    val gpuPct = liveCollector.collectGpuUsagePercent()
+                    TelemetrySnapshot(r, b, n, c, t, s, cpuPct, gpuPct)
                 }
 
                 _uiState.update {
                     it.copy(
-                        ramInfo = ram,
-                        batteryInfo = battery,
-                        networkInfo = net,
-                        cpuInfo = cpu,
-                        thermalSummary = thermal,
-                        systemOs = sysOs
+                        ramInfo = snap.ram,
+                        batteryInfo = snap.battery,
+                        networkInfo = snap.net,
+                        cpuInfo = snap.cpu,
+                        thermalSummary = snap.thermal,
+                        systemOs = snap.sysOs,
+                        cpuUsagePercent = snap.cpuUsagePercent,
+                        gpuUsagePercent = snap.gpuUsagePercent
                     )
                 }
 
                 if (_uiState.value.preferences.notificationMonitorEnabled) {
-                    notificationMonitor.updateTelemetryNotification(ram, battery, cpu)
+                    notificationMonitor.updateTelemetryNotification(snap.ram, snap.battery, snap.cpu)
                 }
 
                 delay(interval)
@@ -212,13 +231,17 @@ class DeviceInfoViewModel(application: Application) : AndroidViewModel(applicati
         val net: NetworkInfo,
         val cpu: CpuInfo,
         val thermal: ThermalSummary,
-        val sysOs: SystemOsInfo
+        val sysOs: SystemOsInfo,
+        val cpuUsagePercent: Int?,
+        val gpuUsagePercent: Int?
     )
 
     fun selectTab(tab: AppTab) {
         _uiState.update { it.copy(selectedTab = tab) }
         if (tab == AppTab.LOCATION) {
             refreshLocationUpdates()
+        } else if (tab == AppTab.BACKGROUND) {
+            refreshBackgroundProcesses()
         }
     }
 
@@ -291,6 +314,169 @@ class DeviceInfoViewModel(application: Application) : AndroidViewModel(applicati
 
     fun updateAppSort(sort: AppSort) {
         _uiState.update { it.copy(appSort = sort) }
+    }
+
+    fun refreshBackgroundProcesses() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState.update { it.copy(backgroundLoading = true) }
+            val result = backgroundCollector.scanBackgroundProcesses()
+            _uiState.update {
+                it.copy(
+                    backgroundScan = result,
+                    backgroundLoading = false
+                )
+            }
+        }
+    }
+
+    fun updateBackgroundFilter(filter: BackgroundFilter) {
+        _uiState.update { it.copy(backgroundFilter = filter) }
+    }
+
+    fun updateBackgroundSearch(query: String) {
+        _uiState.update { it.copy(backgroundSearchQuery = query) }
+    }
+
+    fun clearBackgroundActionMessage() {
+        _uiState.update { it.copy(backgroundActionMessage = null, backgroundActionPackage = null) }
+    }
+
+    fun stopSingleBackgroundApp(packageName: String, appName: String) {
+        val lang = _uiState.value.preferences.languagePreference
+        if (packageName == getApplication<Application>().packageName) {
+            viewModelScope.launch {
+                setFloatingEnabled(false)
+                setNotificationMonitorEnabled(false)
+                refreshBackgroundProcesses()
+                val msg = trText(
+                    lang,
+                    "Đã tắt các dịch vụ nền của Device Info (Giám sát nổi & Thông báo).",
+                    "Stopped Device Info background services (Floating HUD & Notification)."
+                )
+                _uiState.update {
+                    it.copy(
+                        backgroundActionMessage = msg,
+                        backgroundActionPackage = null,
+                        snackbarMessage = msg
+                    )
+                }
+            }
+            return
+        }
+
+        val currentProc = _uiState.value.backgroundScan?.processes?.firstOrNull { it.packageName == packageName }
+        _uiState.update { it.copy(backgroundLoading = true) }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = backgroundCollector.killBackgroundProcess(packageName, currentProc?.state)
+            val updatedRam = liveCollector.collectRamInfo()
+            val updatedScan = backgroundCollector.scanBackgroundProcesses()
+            val freedText = if (result.freedBytes > 0L) " (+${FormatUtils.formatBytes(result.freedBytes)})" else ""
+
+            val msg = when {
+                result.persistentServiceCount > 0 -> trText(
+                    lang,
+                    "$appName đang giữ dịch vụ nền bền bỉ (Foreground Service). Android không cho phép đóng ngầm — hãy bấm \"Buộc dừng\" bên cạnh để tắt hoàn toàn trong Cài đặt.",
+                    "$appName is running a persistent Foreground Service. Tap \"Force Stop\" to stop it completely in System App Info."
+                )
+                result.isAndroid14PlusRestriction -> trText(
+                    lang,
+                    "Đã gửi lệnh dừng nền cho $appName$freedText và gỡ khỏi danh sách theo dõi. Trên Android 14+, nếu app vẫn hoạt động hãy bấm \"Buộc dừng\" trong Cài đặt hệ thống.",
+                    "Requested background stop for $appName$freedText. On Android 14+, use \"Force Stop\" in System Settings to terminate external apps."
+                )
+                else -> trText(
+                    lang,
+                    "Đã dừng tiến trình nền của $appName$freedText.",
+                    "Stopped background process for $appName$freedText."
+                )
+            }
+
+            _uiState.update {
+                it.copy(
+                    ramInfo = updatedRam,
+                    backgroundScan = updatedScan,
+                    backgroundLoading = false,
+                    backgroundActionMessage = msg,
+                    backgroundActionPackage = packageName,
+                    snackbarMessage = msg
+                )
+            }
+        }
+    }
+
+    fun stopAllBackgroundApps() {
+        val lang = _uiState.value.preferences.languagePreference
+        val scan = _uiState.value.backgroundScan ?: return
+        val targets = scan.processes.filter {
+            !it.isSystemApp && !it.isCurrentApp && it.state.isActiveBackground
+        }
+        if (targets.isEmpty()) {
+            val emptyMsg = trText(
+                lang,
+                "Không có ứng dụng người dùng nào khác đang chạy nền.",
+                "No other user apps are currently active in background."
+            )
+            _uiState.update {
+                it.copy(
+                    backgroundActionMessage = emptyMsg,
+                    backgroundActionPackage = null,
+                    snackbarMessage = emptyMsg
+                )
+            }
+            return
+        }
+
+        _uiState.update { it.copy(backgroundLoading = true) }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = backgroundCollector.killAllBackgroundProcesses(targets)
+            val updatedRam = liveCollector.collectRamInfo()
+            val updatedScan = backgroundCollector.scanBackgroundProcesses()
+            val freedSuffix = if (result.freedBytes > 0L) " (+${FormatUtils.formatBytes(result.freedBytes)})" else ""
+
+            val msg = buildString {
+                if (result.clearedFromListCount > 0) {
+                    append(
+                        trText(
+                            lang,
+                            "Đã dọn tiến trình nền cho ${result.clearedFromListCount} ứng dụng$freedSuffix.",
+                            "Cleared background tasks for ${result.clearedFromListCount} apps$freedSuffix."
+                        )
+                    )
+                }
+                if (result.persistentServiceCount > 0) {
+                    if (isNotEmpty()) append(" ")
+                    append(
+                        trText(
+                            lang,
+                            "Còn ${result.persistentServiceCount} ứng dụng chạy dịch vụ bền bỉ cần bấm \"Buộc dừng\" từng app.",
+                            "${result.persistentServiceCount} apps with persistent services require manual \"Force Stop\"."
+                        )
+                    )
+                }
+                if (result.isAndroid14PlusRestriction && isNotEmpty()) {
+                    append(" ")
+                    append(
+                        trText(
+                            lang,
+                            "(Android 14+ giới hạn đóng app ngoài, dùng \"Buộc dừng\" để tắt triệt để).",
+                            "(Android 14+ limits killing external apps; use \"Force Stop\" for full stop)."
+                        )
+                    )
+                }
+            }
+
+            _uiState.update {
+                it.copy(
+                    ramInfo = updatedRam,
+                    backgroundScan = updatedScan,
+                    backgroundLoading = false,
+                    backgroundActionMessage = msg,
+                    backgroundActionPackage = null,
+                    snackbarMessage = msg
+                )
+            }
+        }
     }
 
     fun refreshLocationUpdates() {

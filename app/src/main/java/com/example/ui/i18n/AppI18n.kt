@@ -33,6 +33,7 @@ fun AppTab.localizedTitle(lang: LanguagePreference): String = when (this) {
     AppTab.STORAGE -> trText(lang, "Bộ nhớ", "Storage")
     AppTab.SENSORS -> trText(lang, "Cảm biến", "Sensors")
     AppTab.APPS -> trText(lang, "Ứng dụng", "Apps")
+    AppTab.BACKGROUND -> trText(lang, "Chạy ngầm", "Background")
     AppTab.TESTS -> trText(lang, "Kiểm tra", "Tests")
     AppTab.LOCATION -> trText(lang, "Vị trí", "Location")
     AppTab.CAMERA -> trText(lang, "Máy ảnh", "Camera")
@@ -41,6 +42,7 @@ fun AppTab.localizedTitle(lang: LanguagePreference): String = when (this) {
 }
 
 fun FloatingMetric.localizedLabel(lang: LanguagePreference): String = when (this) {
+    FloatingMetric.PERFORMANCE -> trText(lang, "Hiệu năng", "Performance")
     FloatingMetric.RAM -> "RAM"
     FloatingMetric.STORAGE -> trText(lang, "Bộ nhớ trống", "Free Storage")
     FloatingMetric.BATTERY_PCT -> trText(lang, "Pin %", "Battery %")
@@ -53,6 +55,7 @@ fun FloatingMetric.localizedLabel(lang: LanguagePreference): String = when (this
 }
 
 fun FloatingMetric.localizedShortChipLabel(lang: LanguagePreference): String = when (this) {
+    FloatingMetric.PERFORMANCE -> trText(lang, "Hiệu năng", "Performance")
     FloatingMetric.RAM -> "RAM"
     FloatingMetric.STORAGE -> trText(lang, "Trống", "Free")
     FloatingMetric.BATTERY_PCT -> trText(lang, "Pin", "Bat")
